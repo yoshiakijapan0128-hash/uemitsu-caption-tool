@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>更新管理｜株式会社ウエミツ</title>
+<style>
+  :root {
+    --primary: #1a5276;
+    --accent: #06c755;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --radius: 14px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'Hiragino Sans', sans-serif; background: var(--bg); padding-bottom: 40px; }
+  .header { background: var(--primary); color: white; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 17px; font-weight: 700; }
+  .back-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; text-decoration: none; }
+  .card { margin: 16px 20px; background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f4f8; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { font-size: 13px; color: #7f8c8d; }
+  .stat-value { font-size: 14px; font-weight: 700; color: var(--primary); }
+  .status-ok { color: #27ae60; }
+  .status-warn { color: #e67e22; }
+  .status-danger { color: #e74c3c; }
+  .action-btn { width: 100%; margin-top: 14px; padding: 13px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-green { background: var(--accent); color: white; }
+  .btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); }
+  .review-text { background: #f8fafc; border: 2px solid #e0e8f0; border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.7; margin-top: 10px; white-space: pre-wrap; }
+  .copy-small { background: #e8f4f8; color: var(--primary); border: none; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>📊 更新管理ダッシュボード</h1>
+  <a href="index.html" class="back-btn">← 生成ツール</a>
+</div>
+
+<div class="card" id="igCard">
+  <div class="card-title">📸 Instagram</div>
+  <div class="stat-row"><span class="stat-label">最終投稿</span><span class="stat-value" id="igLast">—</span></div>
+  <div class="stat-row"><span class="stat-label">今月投稿数</span><span class="stat-value" id="igCount">0回</span></div>
+  <div class="stat-row"><span class="stat-label">推奨頻度</span><span class="stat-label">週2回（火・金）</span></div>
+  <div class="stat-row"><span class="stat-label">ステータス</span><span class="stat-value" id="igStatus">—</span></div>
+  <button class="action-btn btn-primary" onclick="window.location.href='index.html'">📸 投稿キャプションを生成する</button>
+  <button class="action-btn btn-outline" onclick="recordDone('instagram')">✅ 投稿完了を記録</button>
+</div>
+
+<div class="card">
+  <div class="card-title">🗺️ Googleビジネスプロフィール</div>
+  <div class="stat-row"><span class="stat-label">最終投稿</span><span class="stat-value" id="gbpLast">—</span></div>
+  <div class="stat-row"><span class="stat-label">今月投稿数</span><span class="stat-value" id="gbpCount">0回</span></div>
+  <div class="stat-row"><span class="stat-label">推奨頻度</span><span class="stat-label">月2回（1日・15日）</span></div>
+  <div class="stat-row"><span class="stat-label">ステータス</span><span class="stat-value" id="gbpStatus">—</span></div>
+  <a class="action-btn btn-primary" href="https://business.google.com" target="_blank" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;font-size:14px;font-weight:700;background:var(--primary);color:white;margin-top:14px;">🗺️ GBP管理画面を開く</a>
+  <button class="action-btn btn-outline" onclick="recordDone('gbp')">✅ GBP投稿完了を記録</button>
+</div>
+
+<div class="card">
+  <div class="card-title">⭐ クチコミ依頼</div>
+  <div class="stat-row"><span class="stat-label">今月依頼数</span><span class="stat-value" id="reviewCount">0件</span></div>
+  <div class="stat-row"><span class="stat-label">推奨タイミング</span><span class="stat-label">工事完了から3〜7日以内</span></div>
+  <p style="font-size:12px;color:#7f8c8d;margin-top:12px;">以下のメッセージをLINEでお客様に送信してください。</p>
+  <div class="review-text" id="reviewMsg">この度はご依頼いただきありがとうございました。
+よろしければGoogleクチコミをいただけますと大変励みになります（1〜2分で完了します）。
+
+▼クチコミ投稿はこちら
+https://g.page/r/【GBPクチコミURL】/review
+
+株式会社ウエミツ 上山</div>
+  <button class="copy-small" onclick="copyReview()">📋 メッセージをコピー</button>
+  <button class="action-btn btn-green" style="margin-top:10px;" onclick="recordDone('review')">✅ 依頼送付を記録</button>
+</div>
+
+<script>
+function getDaysAgo(dateStr) {
+  if (!dateStr) return null;
+  return Math.floor((Date.now() - new Date(dateStr)) / 86400000);
+}
+function formatDate(dateStr) {
+  if (!dateStr) return '未記録';
+  const d = new Date(dateStr);
+  return `${d.getMonth()+1}/${d.getDate()}（${getDaysAgo(dateStr)}日前）`;
+}
+function getStatus(days, warnDays, dangerDays) {
+  if (days === null) return '<span class="status-danger">未投稿</span>';
+  if (days >= dangerDays) return `<span class="status-danger">⚠️ ${days}日経過</span>`;
+  if (days >= warnDays) return `<span class="status-warn">🟡 ${days}日経過</span>`;
+  return `<span class="status-ok">✅ ${days}日前</span>`;
+}
+
+function updateDashboard() {
+  const igLast = localStorage.getItem('instagram_last_posted');
+  const gbpLast = localStorage.getItem('gbp_last_posted');
+  const igDays = getDaysAgo(igLast);
+  const gbpDays = getDaysAgo(gbpLast);
+
+  document.getElementById('igLast').textContent = formatDate(igLast);
+  document.getElementById('igCount').textContent = (localStorage.getItem('instagram_monthly_count') || 0) + '回';
+  document.getElementById('igStatus').innerHTML = getStatus(igDays, 5, 10);
+
+  document.getElementById('gbpLast').textContent = formatDate(gbpLast);
+  document.getElementById('gbpCount').textContent = (localStorage.getItem('gbp_monthly_count') || 0) + '回';
+  document.getElementById('gbpStatus').innerHTML = getStatus(gbpDays, 12, 20);
+
+  document.getElementById('reviewCount').textContent = (localStorage.getItem('review_monthly_count') || 0) + '件';
+}
+
+function recordDone(type) {
+  localStorage.setItem(`${type}_last_posted`, new Date().toISOString());
+  const count = parseInt(localStorage.getItem(`${type}_monthly_count`) || '0', 10);
+  localStorage.setItem(`${type}_monthly_count`, count + 1);
+  updateDashboard();
+  showToast('✅ 記録しました！');
+}
+
+function copyReview() {
+  navigator.clipboard.writeText(document.getElementById('reviewMsg').textContent)
+    .then(() => showToast('📋 コピーしました！'));
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#2c3e50;color:white;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+window.onload = updateDashboard;
+</script>
+</body>
+</html>

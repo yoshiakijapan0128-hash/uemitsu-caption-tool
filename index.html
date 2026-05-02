@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1a5276">
+<link rel="manifest" href="manifest.json">
+<title>投稿ツール｜株式会社ウエミツ</title>
+<style>
+  :root {
+    --primary: #1a5276;
+    --primary-light: #2e86c1;
+    --accent: #06c755;
+    --danger: #e74c3c;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #2c3e50;
+    --muted: #7f8c8d;
+    --radius: 14px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, 'Hiragino Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  /* ヘッダー */
+  .header {
+    background: var(--primary);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .header h1 { font-size: 17px; font-weight: 700; }
+  .header-sub { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+  .dash-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  /* APIキー設定 */
+  .api-setup {
+    margin: 20px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--danger);
+  }
+  .api-setup h3 { color: var(--danger); font-size: 14px; margin-bottom: 8px; }
+  .api-setup p { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .api-input-row { display: flex; gap: 8px; }
+  .api-input-row input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .api-save-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .api-ok {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #27ae60;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* セクションカード */
+  .section {
+    margin: 16px 20px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .step-badge {
+    background: var(--primary);
+    color: white;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* 写真アップロード */
+  .photo-area {
+    border: 2px dashed #d0d8e0;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #f8fafc;
+  }
+  .photo-area:active { background: #eaf0f8; border-color: var(--primary); }
+  .photo-area input { display: none; }
+  .photo-icon { font-size: 36px; margin-bottom: 8px; }
+  .photo-area p { font-size: 13px; color: var(--muted); }
+  .photo-preview {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .photo-preview img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid #eee;
+  }
+  .photo-count {
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  /* チェックボックスカード */
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .checkbox-grid input[type=checkbox] { display: none; }
+  .checkbox-grid label {
+    background: #f8fafc;
+    border: 2px solid #e0e8f0;
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .checkbox-grid input:checked + label {
+    border-color: var(--primary);
+    background: #eaf0f8;
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  /* ラジオボタン */
+  .radio-group { display: flex; flex-direction: column; gap: 8px; }
+  .radio-group input[type=radio] { display: none; }
+  .radio-group label {
+    background: #f8fafc;
+    border: 2px solid #e0e8f0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s;
+  }
+  .radio-group input:checked + label {
+    border-color: var(--primary);
+    background: #eaf0f8;
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .radio-icon { font-size: 18px; }
+
+  /* テキスト入力 */
+  .input-field {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e0e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.15s;
+    background: #f8fafc;
+  }
+  .input-field:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+  }
+  .input-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    margin-top: 12px;
+    display: block;
+  }
+
+  /* 生成ボタン（フローティング） */
+  .generate-float {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    z-index: 200;
+  }
+  .generate-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    border: none;
+    padding: 16px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(26,82,118,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity 0.2s;
+  }
+  .generate-btn:active { opacity: 0.85; }
+  .generate-btn:disabled {
+    background: #b0bec5;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 結果エリア */
+  .result-section {
+    margin: 16px 20px;
+    display: none;
+  }
+  .result-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--accent);
+  }
+  .result-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #27ae60;
+    margin-bottom: 12px;
+  }
+  .result-text {
+    width: 100%;
+    min-height: 280px;
+    padding: 14px;
+    border: 2px solid #e0e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.7;
+    resize: vertical;
+    background: #f8fafc;
+  }
+  .char-count {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 4px;
+  }
+  .char-count.over { color: var(--danger); font-weight: 700; }
+  .result-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .copy-btn {
+    flex: 1;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .ig-btn {
+    flex: 1;
+    background: linear-gradient(135deg, #e1306c, #fd1d1d, #fcaf45);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .regen-btn {
+    width: 100%;
+    background: #f0f4f8;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  /* トースト通知 */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: #2c3e50;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- トースト -->
+<div class="toast" id="toast"></div>
+
+<!-- ヘッダー -->
+<div class="header">
+  <div>
+    <h1>📸 投稿キャプション生成</h1>
+    <div class="header-sub">株式会社ウエミツ</div>
+  </div>
+  <a href="dashboard.html" class="dash-btn">📊 管理</a>
+</div>
+
+<!-- APIキー設定 -->
+<div class="api-setup" id="apiSetup">
+  <h3>🔑 初回設定：Anthropic APIキー</h3>
+  <p>Claude APIキーを入力してください。設定は端末に保存されます。</p>
+  <div class="api-input-row">
+    <input type="password" id="apiKeyInput" placeholder="sk-ant-..." autocomplete="off">
+    <button class="api-save-btn" onclick="saveApiKey()">保存</button>
+  </div>
+</div>
+<div style="margin:16px 20px;display:none;" id="apiOk">
+  <div class="api-ok">✅ APIキー設定済み <span style="font-size:11px;color:var(--muted);margin-left:8px;cursor:pointer;" onclick="clearApiKey()">変更</span></div>
+</div>
+
+<!-- STEP 1: 写真 -->
+<div class="section">
+  <div class="section-title"><span class="step-badge">1</span> 施工写真を選択</div>
+  <label class="photo-area" for="photoInput">
+    <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotos(this)">
+    <div class="photo-icon">📷</div>
+    <p>タップしてカメラロールから選択<br><span style="font-size:11px;">複数枚選択OK</span></p>
+  </label>
+  <div class="photo-preview" id="photoPreview"></div>
+  <div class="photo-count" id="photoCount"></div>
+</div>
+
+<!-- STEP 2: 工事種別 -->
+<div class="section">
+  <div class="section-title"><span class="step-badge">2</span> 工事種別を選択</div>
+  <div class="checkbox-grid">
+    <input type="checkbox" id="w1" value="外壁塗装"><label for="w1">🏠 外壁塗装</label>
+    <input type="checkbox" id="w2" value="屋根塗装"><label for="w2">🏗️ 屋根塗装</label>
+    <input type="checkbox" id="w3" value="防水工事"><label for="w3">💧 防水工事</label>
+    <input type="checkbox" id="w4" value="クラック補修"><label for="w4">🔧 クラック補修</label>
+    <input type="checkbox" id="w5" value="内装リフォーム"><label for="w5">🛋️ 内装</label>
+    <input type="checkbox" id="w6" value="大規模改修"><label for="w6">🏢 大規模改修</label>
+    <input type="checkbox" id="w7" value="シーリング打ち替え"><label for="w7">🪟 シーリング</label>
+    <input type="checkbox" id="w8" value="タイル補修"><label for="w8">🧱 タイル補修</label>
+  </div>
+</div>
+
+<!-- STEP 3: 発注者種別 -->
+<div class="section">
+  <div class="section-title"><span class="step-badge">3</span> 発注者の種別</div>
+  <div class="radio-group">
+    <input type="radio" name="client" id="c1" value="個人・戸建てオーナー">
+    <label for="c1"><span class="radio-icon">🏠</span> 個人・戸建てオーナー</label>
+    <input type="radio" name="client" id="c2" value="管理会社・法人">
+    <label for="c2"><span class="radio-icon">🏢</span> 管理会社・法人</label>
+    <input type="radio" name="client" id="c3" value="ホテル・商業施設">
+    <label for="c3"><span class="radio-icon">🏨</span> ホテル・商業施設</label>
+  </div>
+</div>
+
+<!-- STEP 4: 詳細情報 -->
+<div class="section">
+  <div class="section-title"><span class="step-badge">4</span> 詳細情報（任意）</div>
+  <label class="input-label">施工場所</label>
+  <input type="text" class="input-field" id="location" placeholder="例：鹿児島市東千石町" inputmode="text">
+  <label class="input-label">一言メモ（こだわりポイント・特記事項）</label>
+  <textarea class="input-field" id="memo" rows="3" placeholder="例：築30年の爆裂補修。鉄筋腐食が根本原因だった。"></textarea>
+</div>
+
+<!-- 結果エリア -->
+<div class="result-section" id="resultSection">
+  <div class="result-card">
+    <div class="result-title">✨ 生成されたキャプション</div>
+    <textarea class="result-text" id="resultText" oninput="updateCharCount()"></textarea>
+    <div class="char-count" id="charCount">0 / 2,200文字</div>
+    <div class="result-btns">
+      <button class="copy-btn" onclick="copyCaption()">📋 コピー</button>
+      <a class="ig-btn" href="instagram://app" target="_blank">📱 Instaを開く</a>
+    </div>
+    <button class="regen-btn" onclick="generateCaption()">🔄 再生成する</button>
+  </div>
+</div>
+
+<!-- フローティング生成ボタン -->
+<div class="generate-float">
+  <button class="generate-btn" id="generateBtn" onclick="generateCaption()">
+    <div class="spinner" id="spinner"></div>
+    <span id="generateBtnText">✨ キャプションを生成する</span>
+  </button>
+</div>
+
+<script>
+// APIキー管理
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key.startsWith('sk-ant-')) { showToast('⚠️ 正しいAPIキーを入力してください'); return; }
+  localStorage.setItem('anthropic_api_key', key);
+  checkApiKey();
+  showToast('✅ APIキーを保存しました');
+}
+function clearApiKey() {
+  localStorage.removeItem('anthropic_api_key');
+  checkApiKey();
+}
+function checkApiKey() {
+  const key = localStorage.getItem('anthropic_api_key');
+  document.getElementById('apiSetup').style.display = key ? 'none' : 'block';
+  document.getElementById('apiOk').style.display = key ? 'block' : 'none';
+}
+
+// 写真処理
+let photoFiles = [];
+function handlePhotos(input) {
+  photoFiles = Array.from(input.files);
+  const preview = document.getElementById('photoPreview');
+  const count = document.getElementById('photoCount');
+  preview.innerHTML = '';
+  photoFiles.slice(0, 6).forEach(file => {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    preview.appendChild(img);
+  });
+  count.textContent = photoFiles.length > 0 ? `📷 ${photoFiles.length}枚選択済み` : '';
+}
+
+// キャプション生成
+async function generateCaption() {
+  const apiKey = localStorage.getItem('anthropic_api_key');
+  if (!apiKey) { showToast('⚠️ APIキーを設定してください'); return; }
+
+  const works = Array.from(document.querySelectorAll('.checkbox-grid input:checked')).map(el => el.value);
+  const client = document.querySelector('input[name="client"]:checked')?.value || '未指定';
+  const location = document.getElementById('location').value || '鹿児島県内';
+  const memo = document.getElementById('memo').value || 'なし';
+  const photoCount = photoFiles.length;
+
+  if (works.length === 0) { showToast('⚠️ 工事種別を選択してください'); return; }
+
+  setLoading(true);
+
+  const userPrompt = `以下の情報でInstagram投稿キャプションを作成してください。
+
+工事種別: ${works.join('・')}
+発注者種別: ${client}
+施工場所: ${location}
+担当者メモ: ${memo}
+写真枚数: ${photoCount}枚`;
+
+  const systemPrompt = `あなたは株式会社ウエミツ（鹿児島市の建物改修専門会社）のInstagram投稿担当です。
+
+会社情報:
+- 二級建築士・鹿児島県増改築相談員が在籍
+- 強み: 建築士による劣化原因の特定・根拠ある改修提案
+- 電話: 0120-926-690
+- LINE相談: 匿名OK
+
+投稿構成（必ず守ること）:
+1. タイトル行（絵文字＋【カテゴリ】＋タイトル）
+2. 施工概要（2〜3行）
+3. 施工内容（✅マーク箇条書き）
+4. 建築士視点のこだわりポイント（1〜2行）
+5. CTA（📞 0120-926-690 / 💬 LINE相談）
+6. ハッシュタグ15〜20個
+
+必須ハッシュタグ: #鹿児島外壁塗装 #鹿児島リフォーム #鹿児島市 #株式会社ウエミツ #二級建築士
+BtoB案件には追加: #管理会社 #ビルオーナー #大規模修繕
+
+出力はキャプション本文のみ。前置き不要。`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-5',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const caption = data.content[0].text;
+    document.getElementById('resultText').value = caption;
+    document.getElementById('resultSection').style.display = 'block';
+    updateCharCount();
+    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+    recordPost('instagram');
+  } catch (e) {
+    showToast('⚠️ エラー: ' + e.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function setLoading(on) {
+  const btn = document.getElementById('generateBtn');
+  const txt = document.getElementById('generateBtnText');
+  const spin = document.getElementById('spinner');
+  btn.disabled = on;
+  txt.textContent = on ? '生成中...' : '✨ キャプションを生成する';
+  spin.style.display = on ? 'block' : 'none';
+}
+
+function updateCharCount() {
+  const len = document.getElementById('resultText').value.length;
+  const el = document.getElementById('charCount');
+  el.textContent = `${len.toLocaleString()} / 2,200文字`;
+  el.className = 'char-count' + (len > 2200 ? ' over' : '');
+}
+
+function copyCaption() {
+  const text = document.getElementById('resultText').value;
+  navigator.clipboard.writeText(text).then(() => showToast('📋 コピーしました！'));
+}
+
+function recordPost(type) {
+  localStorage.setItem(`${type}_last_posted`, new Date().toISOString());
+  const count = parseInt(localStorage.getItem(`${type}_monthly_count`) || '0', 10);
+  localStorage.setItem(`${type}_monthly_count`, count + 1);
+}
+
+function resetMonthly() {
+  const last = localStorage.getItem('last_monthly_reset');
+  const now = new Date();
+  if (!last || new Date(last).getMonth() !== now.getMonth()) {
+    ['instagram', 'gbp', 'review'].forEach(t => {
+      localStorage.setItem(`${t}_monthly_count`, '0');
+    });
+    localStorage.setItem('last_monthly_reset', now.toISOString());
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function checkReminder() {
+  const last = localStorage.getItem('instagram_last_posted');
+  if (!last) return;
+  const days = Math.floor((Date.now() - new Date(last)) / 86400000);
+  if (days >= 7) {
+    showToast(`📸 前回投稿から${days}日経過しています！`);
+  }
+}
+
+window.onload = () => {
+  checkApiKey();
+  resetMonthly();
+  setTimeout(checkReminder, 1000);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+};
+</script>
+</body>
+</html>
